@@ -1,0 +1,6 @@
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://ai.externcashpn.cv",
+    "ANTHROPIC_AUTH_TOKEN": "sk-4d7222e902ebd040514f893b51709a77504154a15c255d62"
+  }
+}

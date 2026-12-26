@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>GEO — Проекты</title>
+<link rel="stylesheet" href="/ui/static/css/common.css"/>
+</head><body><div class="wrap">
+  <div class="appbar"><h1>GEO · Проекты</h1><span class="sp"></span>
+    <span class="authchip" id="auth">вход…</span></div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <span class="muted">Тип проекта:</span>
+        <div class="seg" id="typeSeg">
+          <button data-t="geochemical" class="on">Геохимический</button>
+          <button data-t="geological">Геологический</button></div>
+      </div>
+      <div class="row">
+        <button class="btn green" id="btnCreate">＋ Создать проект</button>
+        <button class="btn ghost" id="btnDemo">Создать демо-проект</button>
+      </div>
+    </div>
+    <div class="muted" id="msg" style="margin-top:8px">ZIP с изменениями загружается внутри проекта — откройте карточку проекта.</div>
+  </div>
+
+  <div class="row" style="justify-content:space-between;margin-bottom:8px">
+    <b>Список проектов</b><button class="btn ghost" id="btnRefresh">Обновить</button></div>
+  <div class="grid" id="projects"><div class="muted">загрузка…</div></div>
+</div>
+<script src="/ui/static/js/home.js"></script>
+</body></html>

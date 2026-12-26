@@ -1,0 +1,1 @@
+https://www.figma.com/design/AHlCqfnCDG03sabwMaR3SR/GEO?node-id=164-2&t=JqQh3BhKxbHtCvyn-0 - клиентская часть приложения

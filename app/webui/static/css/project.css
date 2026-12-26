@@ -1,0 +1,54 @@
+/* Экран «Карта проекта» (из карточки проекта): шелл-сайдбар + топбар + [карта | панель]. */
+html,body{height:100%}
+.app{height:100vh;overflow:hidden}
+.main{height:100vh;overflow:hidden}
+
+.proj-work{flex:1;min-height:0;display:flex;gap:16px;padding:16px 24px}
+.mapcol{flex:1;min-width:0;position:relative}
+.mapwrap{position:absolute;inset:0;border-radius:var(--r-lg);overflow:hidden;
+  border:1px solid var(--line)}
+#map{position:absolute;inset:0}
+
+.map-filters{position:absolute;top:14px;left:14px;z-index:5;display:flex;gap:8px;flex-wrap:wrap}
+.map-filters .fchip{box-shadow:0 1px 4px rgba(0,0,0,.08)}
+
+.legend{position:absolute;left:14px;bottom:14px;background:rgba(255,255,255,.96);
+  border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;font-size:12px;
+  color:var(--muted);box-shadow:0 2px 12px rgba(0,0,0,.14);display:flex;flex-direction:column;
+  gap:6px;z-index:5}
+.legend .li{display:flex;align-items:center;gap:7px}
+.legend .mk{width:11px;height:11px;border-radius:50%}
+
+.proj-side{width:360px;flex:0 0 360px;overflow-y:auto;display:flex;flex-direction:column;
+  gap:14px;padding:2px 2px 8px}
+
+/* строка исполнителя на проекте */
+.emp-row{display:flex;align-items:center;gap:10px;padding:10px 2px;
+  border-bottom:1px solid var(--tint-2)}
+.emp-row:last-child{border-bottom:0}
+.emp-ava{width:32px;height:32px;border-radius:50%;background:var(--tint);color:var(--green-d);
+  font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 32px}
+.emp-row .x{margin-left:auto;border:0;background:none;cursor:pointer;color:var(--muted);
+  width:28px;height:28px;border-radius:8px;font-size:16px}
+.emp-row .x:hover{background:var(--tint-2);color:var(--error)}
+
+/* редактируемые поля карточки */
+.fcell{display:inline-block;margin:0 10px 6px 0}
+.fcell label{display:block;font-size:11px;color:var(--muted)}
+.fcell input{width:120px;padding:7px 9px}
+
+/* выбранная точка */
+.coord-row{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;
+  border-bottom:1px solid var(--tint-2)}
+.coord-row span:first-child{color:var(--muted)}
+.coord-row code{color:var(--text)}
+
+.ptitle-sel{font-size:18px;font-weight:700;border:1px solid var(--line);border-radius:var(--r-md);
+  padding:9px 13px;background:var(--surface);max-width:360px}
+
+@media(max-width:860px){
+  .app,.main{height:auto;overflow:visible}
+  .proj-work{flex-direction:column;height:auto}
+  .mapcol{height:60vh;min-height:360px}
+  .proj-side{width:100%;flex:1 1 auto}
+}

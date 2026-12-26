@@ -1,0 +1,6 @@
+/* Глобальная сборка стилей приложения.
+   Порядок важен: Tailwind v4 → стили HeroUI v3 → токены GEO (переопределяют
+   переменные темы HeroUI; файл вне @layer, поэтому перебивает слои HeroUI). */
+@import 'tailwindcss';
+@import '@heroui/styles';
+@import './geo-theme.css';

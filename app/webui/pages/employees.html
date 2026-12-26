@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>GEO — Исполнители</title>
+<link rel="stylesheet" href="/ui/static/css/common.css"/>
+</head><body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="t-title">
+        <h1>Исполнители</h1>
+        <div class="sub">Общий реестр сервера — человек заводится один раз на все проекты (C1)</div>
+      </div>
+      <span class="sp"></span>
+      <div class="search">
+        <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>
+        <input id="q" placeholder="Поиск по ФИО…">
+      </div>
+      <button class="btn green" id="btnAddOpen">
+        <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>Добавить исполнителя</button>
+    </header>
+    <div class="content">
+
+      <div class="card" id="pendingCard" style="margin-bottom:20px;display:none">
+        <div class="notice" style="margin-bottom:14px">
+          <svg viewBox="0 0 20 20"><path d="M10 3l8 14H2z"/><path d="M10 8v4M10 15h.01"/></svg>
+          <div><b>Новые исполнители с телефонов · ожидают решения</b><br>
+            <span class="hint">Приняты из пакетов автоматически. Разбор дублей — в веб-интерфейсе (C4).</span></div>
+        </div>
+        <div id="pendingList"></div>
+      </div>
+
+      <div class="card table-card">
+        <div id="list"><div class="muted" style="padding:14px">загрузка…</div></div>
+      </div>
+      <div class="muted" id="msg" style="margin-top:10px"></div>
+
+    </div>
+  </main>
+</div>
+
+<div class="modal-bg" id="addModal" hidden>
+  <div class="modal">
+    <h3>Новый исполнитель</h3>
+    <div class="hint">Создаётся в общий реестр сервера. На проекте исполнители выбираются из этого списка.</div>
+    <div class="fields">
+      <div><label class="lbl">ФИО</label><input id="f_name" placeholder="Иванов Иван Иванович"></div>
+      <div><label class="lbl">Должность (необязательно)</label><input id="f_pos" placeholder="Геолог"></div>
+    </div>
+    <div class="foot">
+      <button class="btn ghost" id="btnAddCancel">Отмена</button>
+      <button class="btn green" id="btnAdd">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<script src="/ui/static/js/shell.js"></script>
+<script src="/ui/static/js/employees.js"></script>
+</body></html>

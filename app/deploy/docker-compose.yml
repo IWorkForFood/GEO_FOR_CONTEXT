@@ -1,0 +1,50 @@
+# Два сервиса: наш проект (desktop-app) и база данных (db, PostgreSQL 16 + PostGIS 3).
+# Запуск из каталога app/deploy:  docker compose up --build
+# desktop-app перед стартом сервера выполняет миграции на БД geofield.
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: geofield
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"   # хост 5433 → контейнер 5432 (на хосте 5432 занят локальным PostgreSQL)
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d geofield"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  desktop-app:
+    build:
+      context: ../..                       # корень репозитория
+      dockerfile: app/deploy/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/geofield
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8001:8000"   # хост 8001 → контейнер 8000 (8000 часто занят локальным uvicorn)
+    # Сначала миграции (воспроизводят schema_v4), затем сервер.
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+  
+  pgadmin:
+    image: dpage/pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

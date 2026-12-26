@@ -1,0 +1,27 @@
+:root{--bg:#eef2ee;--surface:#fff;--line:#e3e8e3;--green:#1b7a43;--green-d:#15663a;
+  --tint:#d9ecdf;--muted:#6a756c;--text:#1a241d}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:var(--text)}
+a{color:var(--green);text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 22px 40px}
+.appbar{display:flex;align-items:center;gap:12px;padding:6px 0 14px}
+.appbar h1{font-size:22px;font-weight:800}
+.appbar .sp{flex:1}
+.authchip{font-size:11px;padding:3px 9px;border-radius:999px;background:#e2ebe4;color:var(--green-d)}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.muted{color:var(--muted);font-size:13px}
+.btn{border:0;border-radius:999px;padding:11px 18px;font-weight:700;font-size:14px;cursor:pointer}
+.btn.green{background:var(--green);color:#fff}.btn.green:disabled{background:#9ec7ae}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--text)}
+input,select{padding:11px 13px;border:1px solid var(--line);border-radius:12px;font-size:14px;background:#fff;color:var(--text)}
+input:focus,select:focus{outline:0;border-color:var(--green)}
+.seg{display:inline-flex;background:#e2ebe4;border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:9px 16px;border-radius:999px;cursor:pointer;font-weight:600;font-size:13px;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.chip{display:inline-block;padding:3px 9px;border-radius:999px;background:#eef4ef;font-size:12px;color:var(--green-d);margin:2px 3px 0 0}
+.badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--tint);color:var(--green-d)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.pcard{cursor:pointer;transition:.12s}.pcard:hover{box-shadow:0 6px 20px rgba(0,0,0,.1);transform:translateY(-1px)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #eef2ee}
+th{color:var(--muted);font-weight:600}

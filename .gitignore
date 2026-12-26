@@ -1,0 +1,21 @@
+# Переносимый PostgreSQL-бандл (~640 МБ бинарей под linux/windows).
+# В git НЕ хранится — доставляется отдельно (скрипт/артефакты/релизы).
+# Путь к нему: PG_BUNDLE_ROOT или дефолт = <repo>/pg-portable (см. app/shared/postgres_bundle.py).
+/pg-portable/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.win-venv/
+*.egg-info/
+.pytest_cache/
+
+# Локальные артефакты
+extracted_record.json
+
+# Electron / упаковка
+electron/node_modules/
+electron/dist/
+packaging/resources/   # собирается build_resources.sh (портативный Python + бандл)
+packaging/.cache/      # кэш скачанных python-build-standalone

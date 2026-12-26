@@ -1,0 +1,142 @@
+"""Общая инфраструктура БД (AGENT_MODELS §4, §6).
+
+Одна декларативная `Base` на всё приложение; схема модуля задаётся в самой модели
+через `__table_args__ = {"schema": "<module>"}`. Отдельной `Base` на модуль и
+перевода ORM↔домен больше нет (§2): ORM-модели и есть модель данных.
+
+Здесь же — `SyncedMixin` (поля, которые заполняет триггер `sync.touch`), `pg_enum`
+(Python StrEnum → существующий PG ENUM), `ChangeSource` (тип `sync.change_source`
+объявляется один раз, §6.5) и async-сессия.
+
+Стиль SQLAlchemy — async (§1): `AsyncAttrs`, `async_sessionmaker`, `create_async_engine`.
+Миграции (Alembic) выполняются синхронным драйвером, модели общие.
+"""
+
+from __future__ import annotations
+
+import os
+from collections.abc import AsyncIterator
+from datetime import datetime
+from enum import StrEnum
+
+from sqlalchemy import FetchedValue, MetaData, func
+from sqlalchemy.dialects.postgresql import ENUM
+from sqlalchemy.ext.asyncio import (
+    AsyncAttrs,
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+# Имена ограничений — как у PostgreSQL по умолчанию (`<table>_<col>_fkey` и т. д.).
+# Это воспроизводит имена межмодульных внешних ключей из раздела «Внешние ключи
+# между модулями» schema_v4.sql (напр. contour_project_id_fkey), чтобы `alembic check`
+# не видел расхождений. Многоколоночные UNIQUE при необходимости именуются явно.
+NAMING_CONVENTION = {
+    "ix": "%(table_name)s_%(column_0_name)s_idx",
+    "uq": "%(table_name)s_%(column_0_name)s_key",
+    "ck": "%(table_name)s_%(column_0_name)s_check",
+    "fk": "%(table_name)s_%(column_0_name)s_fkey",
+    "pk": "%(table_name)s_pkey",
+}
+
+
+class Base(AsyncAttrs, DeclarativeBase):
+    """Единая база всех ORM-моделей. Схема задаётся в `__table_args__` модели."""
+
+    metadata = MetaData(naming_convention=NAMING_CONVENTION)
+
+
+class ChangeSource(StrEnum):
+    """Кто внёс изменение (тип `sync.change_source`). Объявляется здесь один раз (§6.5)."""
+
+    PHONE = "phone"
+    DESKTOP = "desktop"
+
+
+class SyncedMixin:
+    """Поля, которые заполняет БД (триггер `sync.touch`); ORM их только читает (§6.3).
+
+    Применяется ко всем таблицам с триггером `sync_touch` (список — в конце
+    schema_v4.sql): project, employee, project_employee, employee_alias, dictionary,
+    dictionary_value, form_definition, contour, grid, profile, planned_point,
+    assignment, track, sampling_record, georoute, observation_point, media.
+    Запрещено выставлять `server_seq` и `updated_at` из Python (§11).
+    """
+
+    updated_at: Mapped[datetime] = mapped_column(
+        server_default=func.now(), server_onupdate=FetchedValue()
+    )
+    server_seq: Mapped[int] = mapped_column(
+        server_default=FetchedValue(), server_onupdate=FetchedValue()
+    )
+
+
+def pg_enum(enum_cls: type[StrEnum], name: str, schema: str) -> ENUM:
+    """Python StrEnum → существующий PG ENUM без создания типа ORM (§6.5).
+
+    Значения — ровно как в SQL (`values_callable`). Тип создаёт миграция, не ORM
+    (`create_type=False`). Общий хелпер для всех модулей.
+    """
+    return ENUM(
+        enum_cls,
+        name=name,
+        schema=schema,
+        create_type=False,
+        values_callable=lambda e: [m.value for m in e],
+    )
+
+
+# --- Async-инфраструктура -------------------------------------------------
+# Движок создаётся лениво, чтобы импорт моделей не требовал доступной БД
+# (нужно для `lint-imports` и автогенерации alembic без подключения).
+
+_engine: AsyncEngine | None = None
+_sessionmaker: async_sessionmaker[AsyncSession] | None = None
+
+
+def _database_url() -> str:
+    # psycopg3 поддерживает async: драйвер postgresql+psycopg
+    return os.environ.get(
+        "DATABASE_URL", "postgresql+psycopg://postgres@localhost:5432/geofield"
+    )
+
+
+def get_engine() -> AsyncEngine:
+    global _engine
+    if _engine is None:
+        _engine = create_async_engine(_database_url(), future=True)
+    return _engine
+
+
+def get_sessionmaker() -> async_sessionmaker[AsyncSession]:
+    global _sessionmaker
+    if _sessionmaker is None:
+        _sessionmaker = async_sessionmaker(get_engine(), expire_on_commit=False)
+    return _sessionmaker
+
+
+def session_scope() -> AsyncSession:
+    """Открыть новую async-сессию (использовать как `async with session_scope()`)."""
+    return get_sessionmaker()()
+
+
+async def get_session() -> AsyncIterator[AsyncSession]:
+    """FastAPI-зависимость: одна сессия на запрос; коммит при успехе, откат при ошибке.
+
+    Доменная логика только пишет/флашит в рамках сессии, фиксация — здесь. Тесты
+    подменяют зависимость через `app.dependency_overrides`, отдавая сессию, привязанную
+    к заранее засеянной транзакции (которую потом откатывают) — так обработчик видит
+    подготовленное состояние, а БД остаётся чистой.
+    """
+    session = session_scope()
+    try:
+        yield session
+        await session.commit()
+    except Exception:
+        await session.rollback()
+        raise
+    finally:
+        await session.close()

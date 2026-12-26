@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GEO — Мастер создания проекта</title>
+<script src="/ui/static/vendor/turf.min.js"></script>
+<script src="/ui/static/vendor/jszip.min.js"></script>
+<link rel="stylesheet" href="/ui/static/css/wizard.css"/>
+</head><body>
+<div class="shell">
+  <div class="appbar"><span class="x" id="x">✕</span>
+    <div><h1>Новый проект</h1><div class="sub"><span id="modeLbl">Геохимический маршрут</span> · руководитель · <span class="authchip" id="auth">вход…</span></div></div>
+    <span class="count" id="count">1 / 9</span></div>
+  <div class="seg" id="seg"></div>
+  <div class="seclabel" id="seclabel"></div>
+  <div class="layout">
+    <div class="rail" id="rail"></div>
+    <div class="colmain">
+      <div class="content" id="body"></div>
+      <footer><button class="btn-ghost" id="prev" style="display:none">Назад</button>
+        <button class="btn-green" id="next">Далее</button></footer>
+    </div>
+  </div>
+</div>
+<script src="/ui/static/js/wizard.js"></script>
+</body></html>

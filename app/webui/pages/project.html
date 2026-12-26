@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>GEO — Карта проекта</title>
+<link href="/ui/static/vendor/maplibre-gl.css" rel="stylesheet"/>
+<script src="/ui/static/vendor/maplibre-gl.js"></script>
+<link rel="stylesheet" href="/ui/static/css/common.css"/>
+<link rel="stylesheet" href="/ui/static/css/project.css"/>
+</head><body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main">
+    <header class="topbar">
+      <a href="/ui" class="btn ghost sm" title="К проектам">
+        <svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></a>
+      <select id="pselect" class="ptitle-sel"><option>Проект…</option></select>
+      <span class="sp"></span>
+      <span class="chip" id="ptitlechip"></span>
+      <button class="btn green" id="btnExports">
+        <svg viewBox="0 0 16 16"><path d="M8 11V3M5 6l3-3 3 3M3 13h10"/></svg>Выгрузки</button>
+    </header>
+
+    <div class="proj-work">
+      <div class="mapcol">
+        <div class="mapwrap"><div id="map"></div></div>
+        <div class="map-filters chips" id="filters">
+          <button class="fchip on" data-layer="contour">Контур</button>
+          <button class="fchip" data-layer="grid">Сеть</button>
+          <button class="fchip on" data-layer="points">Фактические точки</button>
+          <button class="fchip" data-layer="tracks">Треки</button>
+        </div>
+        <div class="legend">
+          <div class="li"><span class="mk" style="background:#e5484d"></span> в работе / проектная</div>
+          <div class="li"><span class="mk" style="background:#f5c518"></span> отобрана</div>
+          <div class="li"><span class="mk" style="background:#8b4fd0"></span> отбор невозможен</div>
+        </div>
+      </div>
+
+      <aside class="proj-side">
+        <!-- выбранная точка -->
+        <div class="card">
+          <div class="card-h" style="margin-bottom:8px">
+            <div class="row" style="gap:8px"><span class="dot proj" id="sp_dot"></span>
+              <b class="card-title">Выбранная точка</b></div>
+            <span class="pill off" id="sp_status" hidden></span>
+          </div>
+          <div id="sp_empty" class="hint">Кликните точку на карте, чтобы увидеть её данные.</div>
+          <div id="sp_body" hidden>
+            <label class="lbl">Имя точки</label>
+            <input id="sp_name" readonly>
+            <div style="margin-top:10px">
+              <div class="coord-row"><span>Проектная (lng, lat)</span><code id="sp_coords">—</code></div>
+              <div class="coord-row" style="border-bottom:0"><span>Статус</span><code id="sp_statustxt">—</code></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- шапка проекта (правка) -->
+        <div class="card">
+          <div class="card-h"><b class="card-title">Шапка проекта</b><span class="badge" id="pmode"></span></div>
+          <label class="lbl">Название</label><input id="e_name">
+          <label class="lbl" style="margin-top:10px">Участок</label><input id="e_site">
+          <button class="btn green sm" id="save" style="margin-top:12px;justify-content:center;width:100%">Сохранить шапку</button>
+          <div class="hint" id="meta" style="margin-top:10px"></div>
+          <div id="counts" class="row" style="margin-top:6px"></div>
+        </div>
+
+        <!-- исполнители проекта -->
+        <div class="card">
+          <div class="card-h"><b class="card-title">Исполнители проекта</b><span class="badge" id="empcount">—</span></div>
+          <div id="emps"><div class="muted">загрузка…</div></div>
+          <div class="row" style="margin-top:12px;flex-wrap:nowrap">
+            <select id="emp_sel" style="flex:1"></select>
+            <button class="btn green sm" id="btnEmp">+ Добавить</button>
+          </div>
+          <div class="hint" id="empmsg" style="margin-top:6px">Новых заводят в разделе <a href="/ui/employees">Исполнители</a>.</div>
+        </div>
+
+        <!-- проектные точки -->
+        <div class="card">
+          <div class="card-h"><b class="card-title">Проектные точки</b><span class="badge" id="ptcount">—</span></div>
+          <div id="points"><div class="muted">загрузка…</div></div>
+        </div>
+
+        <!-- полевые карточки -->
+        <div class="card">
+          <div class="card-h"><b class="card-title">Полевые карточки</b><span class="badge" id="cardcount">—</span></div>
+          <div class="hint" style="margin-bottom:8px">Правятся поля, которые есть в карточке (по форме проекта).</div>
+          <div id="cards"><div class="muted">загрузка…</div></div>
+        </div>
+
+        <!-- приём данных (ZIP) -->
+        <div class="card">
+          <div class="card-h"><b class="card-title">Добавить изменения (ZIP)</b>
+            <a class="btn ghost sm" href="/ui/sample-package.zip">⬇ Пример</a></div>
+          <div class="hint">Импорт полевых данных в этот проект (<code>POST /sync/package.zip</code>).</div>
+          <div class="row" style="margin-top:10px;flex-wrap:nowrap">
+            <input type="file" id="zip" accept=".zip" style="flex:1">
+            <button class="btn green sm" id="btnZip">Импорт</button></div>
+          <div class="hint" id="zipmsg" style="margin-top:6px"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+<script src="/ui/static/js/shell.js"></script>
+<script src="/ui/static/js/project.js"></script>
+</body></html>

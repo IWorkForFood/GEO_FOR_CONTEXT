@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>GEO — Проекты</title>
+<link rel="stylesheet" href="/ui/static/css/common.css"/>
+</head><body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="t-title">
+        <h1>Проекты</h1>
+        <div class="sub">Выберите проект или создайте новый — переключение в один клик</div>
+      </div>
+      <span class="sp"></span>
+      <div class="seg" id="typeSeg" role="group" aria-label="Тип">
+        <button type="button" data-t="geochemical" class="on" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 3h8M9.5 3v6.5L4.8 18a2 2 0 0 0 1.8 3h10.8a2 2 0 0 0 1.8-3L14.5 9.5V3M7.5 15h9"/>
+          </svg>
+          Геохимия
+        </button>
+        <button type="button" data-t="geological" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2.5 19 9 8l4 6.5 2.5-3.5 6 8z"/>
+          </svg>
+          Геология
+        </button>
+      </div>
+      <button class="btn ghost" id="btnDemo">Создать демо-проект</button>
+      <button class="btn green" id="btnCreate">
+        <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>Создать проект</button>
+    </header>
+    <div class="content">
+
+      <div class="cols c2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
+            <div><b class="card-title">Исполнители</b>
+              <div class="muted" style="margin-top:4px">Общий реестр сервера — заводятся один раз на все проекты</div></div>
+            <button class="btn outline sm" id="btnEmployees">Открыть реестр →</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
+            <div><b class="card-title">Пользователи</b>
+              <div class="muted" style="margin-top:4px">Веб-учётки: старший геолог (полные права) и геолог (QR)</div></div>
+            <button class="btn outline sm" id="btnUsers">Управление →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <b style="font-size:20px">Список проектов</b>
+        <button class="btn ghost sm" id="btnRefresh">Обновить</button>
+      </div>
+      <div class="muted" id="msg" style="margin-bottom:12px"></div>
+      <div class="grid" id="projects"><div class="muted">загрузка…</div></div>
+
+    </div>
+  </main>
+</div>
+<script src="/ui/static/js/shell.js"></script>
+<script src="/ui/static/js/home.js"></script>
+</body></html>

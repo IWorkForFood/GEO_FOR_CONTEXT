@@ -1,0 +1,119 @@
+/* Тема GEO поверх переменных HeroUI v3 (см. DESIGN.md).
+   Этап 3 — базовое сопоставление брендовых токенов; этап 4 дотягивает тему
+   целиком (радиусы, тени, плотность, статусы) и собирает /ui-kit.
+   Значения — канон из DESIGN.md §1–§4. */
+:root,
+.light,
+[data-theme='light'] {
+  /* База / поверхности */
+  --background: #f3f5f0;
+  --foreground: #17201b;
+  --surface: #ffffff;
+  --surface-secondary: #f0f5f1;
+  --overlay: #ffffff;
+  --muted: #4a564e;
+
+  /* Бренд (зелёный) — единственный акцент UI */
+  --accent: #1e6b4e;
+  --accent-foreground: #ffffff;
+
+  /* Семантика статусов интерфейса */
+  --success: #1e6b4e;
+  --success-foreground: #ffffff;
+  --warning: #b5760a;
+  --warning-foreground: #ffffff;
+  --danger: #d93a2b;
+  --danger-foreground: #ffffff;
+
+  /* Инверсная (чёрная) поверхность — высокий акцент (токен `inverse` из Figma
+     клиента). Зелёный остаётся основным; чёрный — для выбранного сегмента,
+     карточек активного статуса, тостов, оверлеев карты (DESIGN.md §1). */
+  --inverse: #141b17;
+  --inverse-container: #2b3530;
+  --on-inverse: #ffffff;
+
+  /* Границы / разделители / фокус / ссылки */
+  --border: #cdd5cb;
+  --separator: #cdd5cb;
+  --focus: #1e6b4e;
+  --link: #1e6b4e;
+
+  /* Базовый радиус (шкала HeroUI производится от него) */
+  --radius: 0.5rem;
+  --field-radius: calc(var(--radius) * 1.5);
+  --field-border-width: 1px;
+  --field-border: var(--border);
+  --field-border-hover: var(--muted);
+  --field-border-focus: var(--accent);
+  --field-background: var(--surface);
+  --field-foreground: var(--foreground);
+  --field-focus: var(--surface);
+  --field-hover: var(--surface-secondary);
+  --field-shadow: none;
+  --accent-soft: #e4efe8;
+
+  /* Карта и миниатюры: палитра полевой карты Android GEO. */
+  --map-base: #e8ecdd;
+  --map-ink: #000000;
+  --map-isoline: #f9c37a;
+  --map-profile: #2f6fde;
+  --map-track: var(--accent);
+  --map-forest: #d7e4c8;
+  --map-contour: #bfc7a8;
+  --map-water: #a9ccdb;
+
+  /* Статусы точек на карте (строго функциональные, DESIGN.md §1).
+     Фиолетовый разрешён ТОЛЬКО как «отбор невозможен», нигде больше. */
+  --pt-projected: #e5484d;
+  --pt-sampled: #f5c518;
+  --pt-impossible: #8b4fd0;
+
+  /* Тени GEO (DESIGN.md §5). База плоская — тень только для всплывающих слоёв. */
+  --geo-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.08);
+  --geo-shadow-sm: 0 1px 4px rgb(0 0 0 / 0.08);
+  --geo-shadow-card-hover: 0 6px 20px rgb(0 0 0 / 0.08);
+  --geo-shadow-popover: 0 8px 24px rgb(0 0 0 / 0.14);
+
+  /* Тени HeroUI-компонентов тоже сводим к плоскому языку GEO. */
+  --surface-shadow: none;
+  --overlay-shadow: var(--geo-shadow-popover);
+}
+
+/* Инверсную поверхность регистрируем как цвета Tailwind, чтобы были утилиты
+   bg-inverse / text-on-inverse / bg-inverse-container (для карточек/тостов/оверлеев). */
+@theme {
+  --color-inverse: #141b17;
+  --color-inverse-container: #2b3530;
+  --color-on-inverse: #ffffff;
+}
+
+/* Сегмент-контрол: ВЫБРАННЫЙ сегмент — чёрный (inverse) с белым текстом, как в
+   Figma клиента (тумблер «Геохимия/Геология»). Невыбранные — как в теме HeroUI.
+   Переопределяем компонентные токены HeroUI (вне @layer, поэтому перебивает). */
+.toggle-button {
+  --toggle-button-bg-selected: var(--inverse);
+  --toggle-button-bg-selected-hover: var(--inverse-container);
+  --toggle-button-bg-selected-pressed: var(--inverse-container);
+  --toggle-button-fg-selected: var(--on-inverse);
+}
+
+/* Плавающие кнопки полевой карты. */
+.map-tool {
+  background: var(--surface);
+  color: var(--foreground);
+  border-radius: calc(infinity * 1px);
+  box-shadow: var(--geo-shadow-sm);
+  min-width: calc(var(--spacing) * 11);
+  min-height: calc(var(--spacing) * 11);
+}
+
+.map-tool:hover, .map-tool[data-pressed='true'] {
+  background: var(--surface-secondary);
+  color: var(--accent);
+}
+
+body {
+  font-family: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}

@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>GEO — Проект</title>
+<link href="/ui/static/vendor/maplibre-gl.css" rel="stylesheet"/>
+<script src="/ui/static/vendor/maplibre-gl.js"></script>
+<link rel="stylesheet" href="/ui/static/css/common.css"/>
+<link rel="stylesheet" href="/ui/static/css/project.css"/>
+</head><body>
+<div class="app">
+  <div class="side">
+    <div class="appbar" style="padding:0 0 2px"><a href="/ui" class="btn ghost">‹ Проекты</a>
+      <span class="sp"></span><span class="authchip" id="auth">вход…</span></div>
+    <h1 id="pname" style="font-size:19px">Проект</h1>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><b>Шапка проекта</b><span class="badge" id="pmode"></span></div>
+      <div style="margin-top:10px"><label class="muted">Название</label><br><input id="e_name" style="width:100%"></div>
+      <div style="margin-top:8px"><label class="muted">Участок</label><br><input id="e_site" style="width:100%"></div>
+      <button class="btn green" id="save" style="margin-top:10px">Сохранить</button>
+      <div class="muted" id="meta" style="margin-top:8px"></div>
+      <div id="counts" style="margin-top:6px"></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><b>Добавить изменения (ZIP)</b>
+        <a class="btn ghost" href="/ui/sample-package.zip">⬇ Пример</a></div>
+      <div class="muted">Импорт полевых данных в этот проект (<code>POST /sync/package.zip</code>).</div>
+      <div class="row" style="margin-top:8px"><input type="file" id="zip" accept=".zip">
+        <button class="btn green" id="btnZip">Импортировать</button></div>
+      <div class="muted" id="zipmsg"></div></div>
+
+    <div class="card">
+      <b>Проектные точки</b> <span class="muted" id="ptcount"></span>
+      <div id="points" style="margin-top:8px"><div class="muted">загрузка…</div></div></div>
+
+    <div class="card">
+      <b>Полевые карточки</b> <span class="muted" id="cardcount"></span>
+      <div class="muted">Правятся поля, которые есть в карточке (по форме проекта).</div>
+      <div id="cards" style="margin-top:8px"><div class="muted">загрузка…</div></div></div>
+  </div>
+
+  <div class="mapwrap">
+    <div id="map"></div>
+    <div class="legend">
+      <div class="li"><span class="mk" style="background:#d14343"></span> проектная</div>
+      <div class="li"><span class="mk" style="background:#eab308"></span> отобрана</div>
+      <div class="li"><span class="mk" style="background:#8b5cf6"></span> отбор невозможен</div>
+    </div>
+  </div>
+</div>
+<script src="/ui/static/js/project.js"></script>
+</body></html>

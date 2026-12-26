@@ -1,0 +1,43 @@
+[project]
+name = "desktop-server"
+version = "0.1.0"
+description = "Серверная часть десктоп-модуля (аналог «Сурок-Гео»): модели (FastAPI)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "python-multipart",               # разбор multipart/form-data (POST /sync/package)
+    "uvicorn[standard]",
+    "sqlalchemy[asyncio]>=2",
+    "geoalchemy2",
+    "shapely>=2",
+    "pydantic>=2",
+    "alembic",
+    "psycopg[binary]",
+    "pyjwt>=2",
+    "argon2-cffi>=23",
+]
+
+[project.optional-dependencies]
+dev = [
+    "import-linter",
+    "pytest",
+    "pytest-asyncio",
+    "testcontainers[postgres]",
+]
+
+[tool.pytest.ini_options]
+# auto: async-тесты и async-фикстуры не требуют пометок (нужно для поведенческих
+# тестов push, которые делят транзакцию с обработчиком через httpx.ASGITransport).
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+# Статика витрины (app/webui/pages/*.html, app/webui/static/**) — не .py, поэтому
+# едет только если прописана как package-data; иначе в собранном бандле фронт пропадёт.
+[tool.setuptools.package-data]
+"app.webui" = ["pages/*.html", "static/**/*"]
+
+# Запрет на запуск кода изнутри app/ (§10): пакет импортируется как app.*,
+# папку app/ в sys.path не добавлять.

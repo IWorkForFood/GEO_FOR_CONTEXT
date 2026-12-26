@@ -1,0 +1,45 @@
+[importlinter]
+root_package = app
+# include_external_packages нужен, чтобы запрещать sqlalchemy/geoalchemy2/fastapi
+include_external_packages = True
+
+[importlinter:contract:platform-is-leaf]
+name = platform не зависит от доменных модулей
+type = forbidden
+source_modules =
+    app.platform
+forbidden_modules =
+    app.accounts
+    app.project
+    app.planning
+    app.field_data
+    app.reports
+    app.sync
+
+[importlinter:contract:adapters-behind-doors]
+name = Реализации jobs и storage видит только main.py
+type = forbidden
+source_modules =
+    app.accounts
+    app.project
+    app.planning
+    app.field_data
+    app.reports
+    app.sync
+forbidden_modules =
+    app.platform.jobs.pg_table
+    app.platform.storage.local_disk
+
+[importlinter:contract:pure-functions-are-pure]
+name = Чистые функции не знают про БД и веб
+type = forbidden
+source_modules =
+    app.field_data.merge
+    app.field_data.card_validation
+    app.field_data.route_workflow
+    app.planning.grid
+    app.project.executors
+forbidden_modules =
+    sqlalchemy
+    geoalchemy2
+    fastapi

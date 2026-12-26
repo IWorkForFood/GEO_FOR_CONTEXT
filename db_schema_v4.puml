@@ -1,0 +1,324 @@
+@startuml db_schema_v4
+' ER-диаграмма БД десктоп-части (schema_v4.sql).
+' Сплошная линия — внешний ключ внутри модуля; пунктир — ссылка между модулями (тоже внешний ключ,
+' кроме executors, media.executor_id и журналов).
+' employee — общий список исполнителей сервера; кто в каком проекте — project_employee (многие ко многим).
+' Исполнитель с телефона, которого нет в списке, сразу заводится со статусом pending; решение: подтвердить
+' или заменить существующим (employee_alias). В полевых данных — только ID исполнителей.
+' ⇢ — ссылка на таблицу другого модуля.
+' Пунктир от project проведён к корневым таблицам планирования и полевых данных; grid, profile, planned_point
+' тоже хранят project_id, но к проекту приходят и через цепочку contour → grid → profile → planned_point.
+' Учёт проб отложен до поддержки в мобильном приложении.
+
+skinparam defaultFontName "DejaVu Sans"
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam ArrowColor #555555
+skinparam class {
+  BorderColor #777777
+  FontSize 12
+  AttributeFontSize 11
+}
+skinparam package {
+  BorderColor #999999
+  FontSize 13
+}
+hide circle
+hide methods
+hide stereotype
+
+title Схема БД десктоп-части (v4, совместимость с мобильным приложением)
+
+legend right
+  Сплошная линия — внешний ключ внутри модуля
+  Пунктир — ссылка между модулями; это тоже внешний ключ,
+  кроме executors и media.executor_id (ID может быть соответствием
+  из employee_alias) и журналов record_history, platform.*
+  ⇢ — поле ссылается на таблицу другого модуля
+endlegend
+
+package "accounts · Identity & Access" #E2EFDA {
+  entity "role" as role {
+    * id : smallint
+    --
+    code, name
+  }
+  entity "business_element" as be {
+    * id : smallint
+    --
+    code, context
+    actions[]
+  }
+  entity "access_rule" as ar {
+    * role_id
+    * element_id
+    * action
+    --
+    scope : own | all
+  }
+  entity "user_account" as ua {
+    * id : uuid
+    --
+    login, role_id
+  }
+  entity "device" as dev {
+    * id : uuid
+    --
+    label, model
+    token_hash, revoked_at
+    user_id
+  }
+}
+
+package "project · Проект" #DDEBF7 {
+  entity "project" as prj {
+    * id : uuid
+    --
+    mode, site_name
+    crs (WGS84 / UTM / ГСК-2011)
+    track_interval_s
+    edit_code_hash
+    created_on
+    structure_version
+  }
+  entity "employee" as emp {
+    * id : uuid
+    --
+    full_name, position
+    status : pending | confirmed
+    user_id ⇢
+    added_from_device ⇢
+    is_active
+  }
+  entity "project_employee" as pe {
+    * project_id
+    * employee_id
+    --
+    added_at, removed_at
+  }
+  entity "employee_alias" as ea {
+    * alias_id : uuid
+    --
+    employee_id
+    alias_name
+    from_device ⇢
+  }
+  entity "dictionary" as dic {
+    * id : uuid
+    --
+    name, kind
+  }
+  entity "dictionary_value" as dv {
+    * id : uuid
+    --
+    code, value
+  }
+  entity "form_definition" as fd {
+    * id : uuid
+    --
+    scope, version_no
+    fields : jsonb
+    sampled_rule : jsonb
+  }
+}
+
+package "planning · Планирование" #DDEBF7 {
+  entity "contour" as con {
+    * id : uuid
+    --
+    project_id ⇢
+    geom : MultiPolygon
+    source : GPX | KML | KMZ
+  }
+  entity "grid" as grd {
+    * id : uuid
+    --
+    project_id ⇢
+    contour_id
+    profile_step_m, picket_step_m
+    azimuth_deg, start_point
+    first_profile_no, first_picket_no
+    algorithm_version
+    area, profiles, points
+  }
+  entity "profile_upload" as pu {
+    * id : uuid
+    --
+    project_id ⇢
+    original_name
+  }
+  entity "profile" as pro {
+    * id : uuid
+    --
+    project_id ⇢
+    grid_id | upload_id
+    profile_no
+  }
+  entity "planned_point" as pp {
+    * id : uuid
+    --
+    project_id ⇢
+    name (UCH-010-056)
+    profile_no, picket_no
+    origin, geom
+  }
+  entity "assignment" as asg {
+    * profile_id
+    * device_id ⇢
+  }
+  entity "basemap" as bm {
+    * id : uuid
+    --
+    project_id ⇢
+    name, format
+  }
+  entity "track" as trk {
+    * id : uuid
+    --
+    project_id ⇢
+    device_id ⇢
+    work_date
+    executors : uuid[] ⇢
+  }
+  entity "track_point" as tp {
+    * track_id
+    * recorded_at
+    --
+    geom
+  }
+}
+
+package "field_data · Полевые данные (core)" #FFE8CC {
+  entity "sampling_record" as sr {
+    * id : uuid
+    --
+    project_id ⇢
+    planned_point_id ⇢
+    sample_no
+    status : in_progress | sampled | not_sampled
+    not_sampled_reason
+    form_definition_id ⇢ (обяз.)
+    values : jsonb
+    device_id ⇢ (кто отобрал)
+    executors : uuid[] ⇢
+    geom_fact, fact_source
+    last_source, record_version
+  }
+  entity "georoute" as gr {
+    * id : uuid
+    --
+    project_id ⇢
+    route_no, status
+    executors : uuid[] ⇢
+  }
+  entity "observation_point" as op {
+    * id : uuid
+    --
+    georoute_id
+    form_definition_id ⇢ (обяз.)
+    values, description
+    executors : uuid[] ⇢
+    geom, fact_source
+  }
+  entity "media" as med {
+    * id : uuid
+    --
+    sampling_record_id | observation_point_id
+    seq_no, file_name
+    executor_id ⇢
+    geom
+  }
+  entity "sync_conflict" as sc {
+    * id
+    --
+    entity, entity_id, field
+    kept / lost value + source
+    rule, reviewed_at
+  }
+  entity "record_history" as rh {
+    * id
+    --
+    entity, entity_id
+    record_version
+    snapshot : jsonb
+    source, device_id, user_id
+  }
+}
+
+package "reports · sync · platform" #EEEEEE {
+  entity "reports.generated_file" as gf {
+    kind, file_path
+  }
+  entity "sync.device_project" as dp {
+    * device_id ⇢
+    * project_id ⇢
+  }
+  entity "sync.device_state" as ds {
+    * device_id ⇢
+    --
+    last_pull_seq
+  }
+  entity "sync.received_change" as rc {
+    * change_id
+    --
+    result
+  }
+  entity "sync.project_package" as pkg {
+    direction, channel
+    format_version
+    structure_version
+  }
+  entity "platform.audit_event" as ae {
+    event_type
+  }
+  entity "platform.backup" as bk {
+    kind, path
+  }
+  entity "platform.job" as job {
+    kind, status
+  }
+}
+
+role ||--o{ ar
+be   ||--o{ ar
+role ||--o{ ua
+
+prj ||--o{ pe
+emp ||--o{ pe
+emp ||--o{ ea
+prj ||--o{ dic
+dic ||--o{ dv
+prj ||--o{ fd
+
+con ||--o{ grd
+grd |o--o{ pro
+pu  |o--o{ pro
+pro ||--o{ pp
+pro ||--o{ asg
+trk ||--o{ tp
+
+gr  ||--o{ op
+sr  |o--o{ med
+op  |o--o{ med
+
+dev .. prj
+ua  .. emp
+dev .. dp
+sr  .. emp
+prj .. con
+prj .. pu
+prj .. bm
+prj .. trk
+prj .. gr
+prj .. sr
+dev .. asg
+pp  .. sr
+fd  .. sr : form_definition_id
+fd  .. op
+sr  .. sc
+sr  .. rh : версии
+
+@enduml

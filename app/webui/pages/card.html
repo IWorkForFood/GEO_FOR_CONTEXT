@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>GEO — Карточка и справочники</title>
+<link rel="stylesheet" href="/ui/static/css/common.css"/>
+<style>
+  .flist{margin-top:4px}
+  .sec-lbl{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--muted);padding:14px 2px 8px}
+  .frow{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--tint-2)}
+  .frow:last-child{border-bottom:0}
+  .frow .grab{color:#b7c1b8;cursor:grab;font-size:15px}
+  .frow .lock{color:var(--muted);flex:0 0 16px}
+  .frow .fname{flex:1;font-weight:500}
+  .frow.auto{background:var(--tint-2);border-radius:var(--r-md);padding:12px;margin-bottom:4px;border:0}
+  .ftag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:var(--r-pill);
+    background:var(--tint-2);color:var(--green-d);border:1px solid var(--line)}
+  .ftag.auto{background:#eceeeb;color:var(--muted)}
+  .freq{font-size:12px;color:var(--text);white-space:nowrap}
+  .freq.opt{color:var(--muted)}
+  .freq .star{color:var(--warn)}
+  .dict{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--tint-2)}
+  .dict:last-of-type{border-bottom:0}
+  .dict .d-main{flex:1}
+  .dict b{font-weight:500;display:block}
+  .rule-item{display:flex;align-items:center;gap:9px;padding:7px 0;font-weight:500}
+  .rule-item svg{width:17px;height:17px;stroke:var(--green);stroke-width:2.4;fill:none;flex:0 0 17px}
+  .svg16{width:16px;height:16px;stroke:currentColor;stroke-width:1.8;fill:none;vertical-align:-3px}
+</style>
+</head><body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="t-title">
+        <h1>Карточка и справочники</h1>
+        <div class="sub">UCH · форма точки опробования</div>
+      </div>
+      <span class="sp"></span>
+      <span class="pill ok">Версия формы v3</span>
+      <button class="btn ghost">Загрузить из XLSX</button>
+      <button class="btn green">Сохранить версию</button>
+    </header>
+    <div class="content">
+      <div class="cols main-side">
+        <!-- поля карточки -->
+        <div class="card">
+          <div class="card-h"><b class="card-title">Поля карточки точки</b>
+            <button class="btn outline sm">+ Добавить поле</button></div>
+          <div class="flist">
+            <div class="sec-lbl">Автополя · заполняются сами</div>
+            <div class="frow auto"><svg class="svg16 lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>
+              <span class="fname">Имя точки: УЧАСТОК-ПРОФИЛЬ-ПИКЕТ</span>
+              <span class="ftag auto">авто</span><span class="freq opt">Необязательное</span></div>
+            <div class="frow auto"><svg class="svg16 lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>
+              <span class="fname">Время, фактические координаты, высота, точность</span>
+              <span class="ftag auto">авто</span><span class="freq opt">Необязательное</span></div>
+            <div class="frow auto"><svg class="svg16 lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>
+              <span class="fname">Номер отбора</span>
+              <span class="ftag auto">авто</span><span class="freq opt">Необязательное</span></div>
+
+            <div class="sec-lbl">Предметные поля · настраиваются (D3)</div>
+            <div class="frow"><span class="grab">⠿</span><span class="fname">Тип опробования</span>
+              <span class="ftag">список</span><span class="freq"><span class="star">★</span> Обязательное</span><span class="grab">⋮</span></div>
+            <div class="frow"><span class="grab">⠿</span><span class="fname">Литология</span>
+              <span class="ftag">список + свой вариант</span><span class="freq"><span class="star">★</span> Обязательное</span><span class="grab">⋮</span></div>
+            <div class="frow"><span class="grab">⠿</span><span class="fname">Мощность, м</span>
+              <span class="ftag">число</span><span class="freq"><span class="star">★</span> Обязательное</span><span class="grab">⋮</span></div>
+            <div class="frow"><span class="grab">⠿</span><span class="fname">Цвет породы</span>
+              <span class="ftag">список</span><span class="freq opt">Необязательное</span><span class="grab">⋮</span></div>
+            <div class="frow"><span class="grab">⠿</span><span class="fname">Описание обнажения</span>
+              <span class="ftag">текст</span><span class="freq opt">Необязательное</span><span class="grab">⋮</span></div>
+            <div class="frow"><span class="grab">⠿</span><span class="fname">Крутизна склона</span>
+              <span class="ftag">число</span><span class="freq opt">Необязательное</span><span class="grab">⋮</span></div>
+          </div>
+        </div>
+
+        <div>
+          <!-- справочники -->
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-h"><b class="card-title">Справочники</b>
+              <button class="btn outline sm">+ Новый</button></div>
+            <div class="dict"><div class="d-main"><b>Тип опробования</b><span class="hint">значения полей · 6 значений</span></div>
+              <button class="toggle on" aria-label="вкл"></button></div>
+            <div class="dict"><div class="d-main"><b>Литология</b><span class="hint">значения полей · 24 значений</span></div>
+              <button class="toggle on"></button></div>
+            <div class="dict"><div class="d-main"><b>Цвет породы</b><span class="hint">значения полей · 12 значений</span></div>
+              <button class="toggle on"></button></div>
+            <div class="dict"><div class="d-main"><b>Причины неотбора</b><span class="hint">причины · 5 значений</span></div>
+              <button class="toggle on"></button></div>
+            <div class="dict"><div class="d-main"><b>Старый справочник 2024</b><span class="hint">значения полей · 8 значений</span></div>
+              <button class="toggle"></button></div>
+            <div class="hint" style="margin-top:12px">Отключённые значения не предлагаются на телефоне, но остаются в заполненных карточках (D2).</div>
+          </div>
+
+          <!-- правило -->
+          <div class="card">
+            <b class="card-title">Правило «проба отобрана»</b>
+            <div class="hint" style="margin:12px 0 6px">Точка становится «отобрана» (жёлтая), когда заполнены все поля:</div>
+            <div class="rule-item"><svg viewBox="0 0 18 18"><path d="M4 9.5l3 3 7-7"/></svg>Тип опробования</div>
+            <div class="rule-item"><svg viewBox="0 0 18 18"><path d="M4 9.5l3 3 7-7"/></svg>Литология</div>
+            <div class="rule-item"><svg viewBox="0 0 18 18"><path d="M4 9.5l3 3 7-7"/></svg>Мощность, м</div>
+            <div class="counts" style="margin-top:14px;font-weight:500">
+              <span><span class="dot proj"></span>в работе</span>
+              <span><span class="dot samp"></span>отобрана</span>
+              <span><span class="dot imp"></span>не отобрана</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="/ui/static/js/shell.js"></script>
+<script>GEO.mountShell("card");
+  document.querySelectorAll(".toggle").forEach(t=>t.onclick=()=>t.classList.toggle("on"));</script>
+</body></html>

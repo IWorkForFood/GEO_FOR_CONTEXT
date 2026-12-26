@@ -1,0 +1,35 @@
+{
+  "name": "geofield-desktop",
+  "version": "0.1.0",
+  "description": "Electron-оболочка десктоп-сервера: запускает Python-бэк и bundled PostgreSQL",
+  "main": "main.js",
+  "_comment_engines": "Node LTS: на bleeding-edge Node (26) npm блокирует postinstall и ломается авто-распаковка Electron. Версия закреплена в .node-version (fnm/nvm).",
+  "engines": {
+    "node": ">=20 <23"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "ru.geofield.desktop",
+    "productName": "GeoFieldDesktop",
+    "files": [
+      "main.js",
+      "preload.js"
+    ],
+    "extraResources": [
+      {
+        "comment": "Собранный бандл бэка: python/<os>, app/, migrations/, alembic.ini, schema_v4.sql, pg-portable/<os>. Наполняет packaging/build_resources.sh.",
+        "from": "../packaging/resources",
+        "to": "."
+      }
+    ],
+    "linux": { "target": ["dir"] },
+    "win": { "target": ["dir"] }
+  }
+}

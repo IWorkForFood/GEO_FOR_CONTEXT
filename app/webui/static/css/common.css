@@ -1,0 +1,261 @@
+/* GEO v2 — дизайн-система витрины (портирована из Figma SzSJedcnLKtmMGiS5gbzHB).
+   Токены — коллекция «GEO Tokens» (color/*, radius/*), типографика Inter.
+   Классы-утилиты (.card/.btn/.badge/.row/.pcard/.menu/table) сохранены —
+   на них завязан JS страниц; добавлены классы шелла (sidebar/topbar) и таблиц. */
+:root{
+  /* color */
+  --bg:#f3f5f0; --surface:#fff; --line:#cdd5cb;
+  --green:#1e6b4e; --green-d:#06331f; --green-l:#8fd3ae;
+  --tint:#e4efe8; --tint-2:#f0f5f1;
+  --muted:#4a564e; --text:#17201b;
+  --inverse:#17201b; --inverse-container:#2a352f; --on-inverse:#fff;
+  --warn:#b5760a; --error:#d93a2b; --info:#2f6fde;
+  /* статусы точек */
+  --pt-projected:#e5484d; --pt-sampled:#f5c518; --pt-impossible:#8b4fd0;
+  /* radius */
+  --r-sm:8px; --r-md:12px; --r-lg:18px; --r-pill:999px;
+}
+*{box-sizing:border-box;margin:0;padding:0;
+  font-family:"Inter",system-ui,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+a{color:var(--green);text-decoration:none}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+
+/* ---------- Шелл: сайдбар 264px + контент ---------- */
+.app{display:flex;min-height:100vh}
+.sidebar{width:264px;flex:0 0 264px;background:var(--surface);
+  border-right:1px solid var(--line);display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;height:100vh;z-index:30}
+.sb-brand{display:flex;align-items:center;gap:10px;padding:18px 18px 16px}
+.sb-logo{width:36px;height:36px;border-radius:11px;background:var(--green);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:0 0 36px}
+.sb-brand b{font-size:15px;font-weight:700;display:block;line-height:1.2}
+.sb-brand small{color:var(--muted);font-size:11px}
+.sb-nav{flex:1;overflow-y:auto;padding:4px 12px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 14px;
+  border-radius:var(--r-md);color:var(--muted);font-weight:500;font-size:14px;
+  cursor:pointer;margin-bottom:2px;line-height:1.25}
+.nav-item svg{flex:0 0 20px;width:20px;height:20px;stroke:currentColor;
+  stroke-width:1.8;fill:none}
+.nav-item:hover{background:var(--tint-2);color:var(--text)}
+.nav-item.on{background:var(--tint);color:var(--green-d);font-weight:600}
+.sb-foot{display:flex;align-items:center;gap:10px;padding:12px 16px;
+  border-top:1px solid var(--line);margin:0 8px}
+.sb-ava{width:34px;height:34px;border-radius:50%;background:var(--green-d);
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;flex:0 0 34px}
+.sb-foot b{font-size:13px;font-weight:700;display:block;line-height:1.2}
+.sb-foot small{color:var(--muted);font-size:11px}
+
+.main{margin-left:264px;flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{background:var(--surface);border-bottom:1px solid var(--line);
+  padding:16px 32px;display:flex;align-items:center;gap:16px;min-height:72px}
+.topbar h1{font-size:24px;font-weight:700;line-height:1.25}
+.topbar .sub{color:var(--muted);font-size:13px;margin-top:2px}
+.topbar .sp{flex:1}
+.topbar .t-title{min-width:0}
+.content{padding:24px 32px 48px;max-width:1240px;width:100%}
+
+/* ---------- Карточки ---------- */
+.card{background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-lg);padding:18px}
+.card.flat{border-color:var(--line);box-shadow:none}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-bottom:14px}
+.card-h b,.card-title{font-size:16px;font-weight:600}
+.muted{color:var(--muted);font-size:13px}
+.hint{color:var(--muted);font-size:12px;line-height:1.5}
+
+/* ---------- Кнопки ---------- */
+.btn{border:0;border-radius:var(--r-pill);padding:11px 18px;font-weight:600;
+  font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;
+  line-height:1;white-space:nowrap}
+.btn svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none}
+.btn.green{background:var(--green);color:#fff}
+.btn.green:hover{background:var(--green-d)}
+.btn.green:disabled{background:var(--green-l);cursor:default}
+.btn.ghost{background:var(--surface);border:1px solid var(--line);color:var(--text)}
+.btn.ghost:hover{border-color:var(--green);color:var(--green-d)}
+.btn.outline{background:var(--surface);border:1px solid var(--green);color:var(--green-d)}
+.btn.sm{padding:8px 13px;font-size:13px}
+
+/* ---------- Поля ввода ---------- */
+label.lbl{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;
+  font-weight:500}
+input,select,textarea{padding:11px 13px;border:1px solid var(--line);
+  border-radius:var(--r-md);font-size:14px;background:var(--surface);
+  color:var(--text);width:100%;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--green)}
+input::placeholder,textarea::placeholder{color:#9aa69c}
+
+/* ---------- Сегмент / чипы-фильтры ---------- */
+.seg {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 7px;
+  border: 1.5px solid #cdd3ca;
+  border-radius: 999px;
+  background: #f3f5ef;
+}
+
+.seg button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-width: 290px;
+  height: 74px;
+  padding: 0 32px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #4d5a50;
+  font: 500 24px/1 "Golos Text", "Inter", system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .2s, color .2s;
+}
+
+.seg button:not(.on):hover { background: #e6eae1; }
+
+.seg button.on {
+  background: #151c17;
+  color: #fff;
+  font-weight: 600;
+}
+
+.seg button:focus-visible {
+  outline: 2px solid #4d5a50;
+  outline-offset: 2px;
+}
+
+.seg svg {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 660px) {
+  .seg { display: grid; padding: 4px; }
+  .seg button {
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    gap: 8px;
+    font-size: 16px;
+  }
+  .seg svg { width: 20px; height: 20px; }
+}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.fchip{border:1px solid var(--line);background:var(--surface);color:var(--muted);
+  padding:7px 14px;border-radius:var(--r-pill);font-size:13px;font-weight:500;
+  cursor:pointer}
+.fchip.on{background:var(--tint);border-color:var(--green-l);color:var(--green-d);
+  font-weight:600}
+
+/* ---------- Бейджи / статус-пилюли ---------- */
+.badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:var(--r-pill);
+  background:var(--tint);color:var(--green-d);display:inline-block}
+.pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:var(--r-pill);
+  display:inline-block}
+.pill.ok{background:var(--tint);color:var(--green-d)}
+.pill.wait{background:#fbf0d9;color:var(--warn)}
+.pill.off{background:#eceeeb;color:var(--muted)}
+.pill.err{background:#fbe3e1;color:var(--error)}
+.pill.info{background:#e4ecfb;color:var(--info)}
+.chip{display:inline-block;padding:3px 10px;border-radius:var(--r-pill);
+  background:var(--tint-2);font-size:12px;color:var(--green-d);
+  border:1px solid var(--line);margin:2px 3px 0 0}
+
+/* точки-статусы (легенда/счётчики) */
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;
+  margin-right:5px;vertical-align:-1px}
+.dot.proj{background:var(--pt-projected)} .dot.samp{background:var(--pt-sampled)}
+.dot.imp{background:var(--pt-impossible)}
+.counts{display:flex;gap:14px;font-size:13px;color:var(--muted);font-weight:600}
+
+/* ---------- Сетки / ряды ---------- */
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.cols{display:grid;gap:16px}
+.cols.c2{grid-template-columns:1fr 1fr}
+.cols.main-side{grid-template-columns:1fr 360px}
+
+/* ---------- Карточка проекта ---------- */
+.pcard{position:relative;cursor:pointer;transition:.12s;display:flex;
+  flex-direction:column;gap:10px}
+.pcard:hover{box-shadow:0 6px 20px rgba(0,0,0,.08);transform:translateY(-1px);
+  border-color:var(--green-l)}
+.kebab{border:0;background:none;cursor:pointer;font-size:18px;line-height:1;
+  color:var(--muted);padding:2px 7px;border-radius:8px}
+.kebab:hover{background:var(--tint-2);color:var(--text)}
+.menu{position:absolute;top:44px;right:14px;z-index:20;min-width:190px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);
+  box-shadow:0 8px 24px rgba(0,0,0,.14);padding:4px}
+.menu[hidden]{display:none}
+.menu-item{display:block;width:100%;text-align:left;border:0;background:none;
+  cursor:pointer;padding:9px 12px;border-radius:8px;font-size:13px;color:var(--text)}
+.menu-item:hover{background:var(--tint)}
+
+/* ---------- Таблицы ---------- */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;padding:12px 14px;color:var(--muted);font-weight:600;
+  font-size:13px;border-bottom:1px solid var(--line)}
+td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--tint-2)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--tint-2)}
+.table-card{padding:6px 4px}
+
+/* ---------- Прочее ---------- */
+.authchip{font-size:11px;padding:3px 9px;border-radius:var(--r-pill);
+  background:var(--tint);color:var(--green-d)}
+.empty{text-align:center;padding:56px 24px;color:var(--muted)}
+.empty .ico{width:56px;height:56px;border-radius:16px;background:var(--tint);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.empty .ico svg{width:28px;height:28px;stroke:var(--green);stroke-width:1.6;fill:none}
+.empty h3{font-size:18px;font-weight:600;color:var(--text);margin-bottom:6px}
+.dashed{border:2px dashed var(--line);border-radius:var(--r-lg);background:var(--tint-2)}
+
+.notice{background:#fbf6e8;border:1px solid #ecdcae;border-radius:var(--r-md);
+  padding:12px 14px;color:#7a5406;font-size:13px;display:flex;gap:10px;align-items:flex-start}
+.notice svg{width:18px;height:18px;stroke:var(--warn);stroke-width:2;fill:none;flex:0 0 18px;margin-top:1px}
+
+/* ---------- Модалка ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(10,20,14,.38);z-index:50;
+  display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-bg[hidden]{display:none}
+.modal{background:var(--surface);border-radius:var(--r-lg);padding:22px;
+  width:100%;max-width:440px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal h3{font-size:18px;font-weight:600;margin-bottom:4px}
+.modal .fields{display:flex;flex-direction:column;gap:12px;margin:16px 0}
+.modal .foot{display:flex;justify-content:flex-end;gap:10px}
+.search{position:relative}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  width:16px;height:16px;stroke:var(--muted);stroke-width:2;fill:none}
+.search input{padding-left:36px;width:280px}
+
+/* тумблер справочников */
+.toggle{width:40px;height:22px;border-radius:var(--r-pill);background:var(--line);
+  position:relative;cursor:pointer;flex:0 0 40px;transition:.15s;border:0}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;
+  border-radius:50%;background:#fff;transition:.15s}
+.toggle.on{background:var(--green)} .toggle.on::after{left:20px}
+
+/* полоса диска */
+.diskbar{display:flex;height:12px;border-radius:var(--r-pill);overflow:hidden;
+  background:var(--tint-2);margin:12px 0}
+.diskbar>span{display:block;height:100%}
+
+/* маленькие экраны: сайдбар сворачивается */
+@media(max-width:860px){
+  .sidebar{position:static;width:100%;height:auto;flex-direction:row;
+    flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}
+  .sb-nav{display:flex;flex-wrap:wrap;width:100%}
+  .main{margin-left:0}
+  .cols.c2,.cols.main-side{grid-template-columns:1fr}
+}
